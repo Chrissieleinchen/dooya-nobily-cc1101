@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OTA Update</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23888'><path d='M3 12L12 3l9 9v9H15v-5h-6v5H3z'/></svg>">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:sans-serif;background:#fff;color:#222;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;gap:16px;padding:20px}
+h1{font-size:.8rem;color:#bbb;letter-spacing:.08em;text-transform:uppercase}
+input[type=file]{background:#f0f0f0;color:#555;border:.5px solid #e8e8e8;border-radius:8px;padding:10px;width:100%;max-width:300px}
+button{padding:13px 28px;background:#378ADD;color:#fff;border:none;border-radius:12px;cursor:pointer;font-size:1rem;font-weight:600}
+button:active{opacity:.8}
+#msg{color:#bbb;font-size:.9rem;text-align:center}
+progress{width:100%;max-width:300px;height:6px;border-radius:3px;accent-color:#378ADD}
+a{color:#bbb;font-size:12px;text-decoration:none;margin-top:8px}
+a:hover{color:#888}
+</style>
+</head><body>
+<h1>OTA Firmware Update</h1>
+<input type="file" id="f" accept=".bin">
+<button onclick="upload()">Flashen</button>
+<div id="msg">-</div>
+<progress id="p" value="0" max="100" style="display:none"></progress>
+<a href="/">&#x2190; Zurück</a>
+<script>
+function upload(){
+  var f=document.getElementById('f').files[0];
+  if(!f){document.getElementById('msg').innerText='Keine Datei!';return;}
+  var fd=new FormData();fd.append('firmware',f);
+  var xhr=new XMLHttpRequest();
+  xhr.open('POST','/ota');
+  xhr.upload.onprogress=function(e){
+    if(e.lengthComputable){
+      var p=Math.round(e.loaded/e.total*100);
+      document.getElementById('p').style.display='block';
+      document.getElementById('p').value=p;
+      document.getElementById('msg').innerText='Upload: '+p+'%';
+    }
+  };
+  xhr.onload=function(){document.getElementById('msg').innerText=xhr.responseText;};
+  xhr.send(fd);
+}
+</script>
+</body></html>

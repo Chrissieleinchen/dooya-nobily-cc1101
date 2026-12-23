@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dateien</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23888'><path d='M3 12L12 3l9 9v9H15v-5h-6v5H3z'/></svg>">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:sans-serif;background:#fff;color:#222;padding:16px;min-height:100vh}
+h1{font-size:.8rem;color:#bbb;margin-bottom:16px;text-align:center;letter-spacing:.08em;text-transform:uppercase}
+.card{background:#f0f0f0;border:.5px solid #e8e8e8;border-radius:12px;padding:14px;margin-bottom:10px}
+.file{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:.5px solid #e8e8e8}
+.file:last-child{border-bottom:none}
+.fname{font-size:13px;color:#555;font-family:monospace}
+.fsize{font-size:11px;color:#bbb;margin-top:2px}
+.actions{display:flex;gap:8px}
+.btn{padding:6px 12px;border:none;border-radius:8px;cursor:pointer;font-size:12px;font-weight:600}
+.btn:active{opacity:.7}
+.dl{background:#e4e4e4;color:#555}
+.del{background:#f5e8e8;color:#c0392b}
+.upload-area{background:#f8f8f8;border:.5px solid #e8e8e8;border-radius:10px;padding:16px;text-align:center;margin-bottom:12px}
+.upload-area input{display:none}
+.upload-area label{cursor:pointer;color:#378ADD;font-size:13px}
+.upload-bar{height:4px;background:#eee;border-radius:2px;margin-top:10px;overflow:hidden;display:none}
+.upload-fill{height:100%;background:#378ADD;width:0;transition:width .2s;border-radius:2px}
+.msg{font-size:12px;color:#bbb;text-align:center;margin-top:8px;min-height:18px}
+.back{display:block;text-align:center;margin-top:16px;color:#bbb;font-size:12px;text-decoration:none}
+.back:hover{color:#888}
+.empty{color:#bbb;font-size:13px;text-align:center;padding:16px 0}
+</style>
+</head><body>
+
+<h1>Dateiverwaltung</h1>
+
+<div class="card">
+  <div class="upload-area">
+    <input type="file" id="fileInput" multiple onchange="uploadFiles(this.files)">
+    <label for="fileInput">&#x2B06; Datei hochladen</label>
+    <div class="upload-bar" id="bar"><div class="upload-fill" id="fill"></div></div>
+    <div class="msg" id="msg"></div>
+  </div>
+</div>
+
+<div class="card" id="filelist">
+  <div class="empty">Lade...</div>
+</div>
+
+<a class="back" href="/">&#x2190; Zurück</a>
+
+<script>
+function loadFiles(){
+  fetch('/api/files').then(r=>r.json()).then(files=>{
+    var d=document.getElementById('filelist');
+    if(!files.length){d.innerHTML='<div class="empty">Keine Dateien</div>';return;}
+    d.innerHTML='';
+    files.forEach(function(f){
+      var row=document.createElement('div');
+      row.className='file';
+      row.innerHTML=
+        '<div>'+
+          '<div class="fname">'+f.name+'</div>'+
+          '<div class="fsize">'+fmt(f.size)+'</div>'+
+        '</div>'+
+        '<div class="actions">'+
+          '<button class="btn dl" onclick="dl(\''+f.name+'\')">&#x2193;</button>'+
+          '<button class="btn del" onclick="del(\''+f.name+'\',this)">&#x2715;</button>'+
+        '</div>';
+      d.appendChild(row);
+    });
+  });
+}
+
+function fmt(b){
+  if(b<1024)return b+' B';
+  if(b<1048576)return (b/1024).toFixed(1)+' KB';
+  return (b/1048576).toFixed(1)+' MB';
+}
+
+function dl(name){window.location='/api/download?name='+encodeURIComponent(name);}
+
+function del(name,btn){
+  if(!confirm('Löschen: '+name+'?'))return;
+  fetch('/api/delete?name='+encodeURIComponent(name)).then(function(){loadFiles();});
+}
+
+function uploadFiles(files){
+  if(!files.length)return;
+  var idx=0;
+  function next(){
+    if(idx>=files.length){msg('Fertig!');loadFiles();return;}
+    var f=files[idx++];
+    var fd=new FormData();fd.append('file',f,f.name);
+    var xhr=new XMLHttpRequest();
+    xhr.open('POST','/api/upload');
+    xhr.upload.onprogress=function(e){
+      if(e.lengthComputable){
+        var p=Math.round(e.loaded/e.total*100);
+        document.getElementById('bar').style.display='block';
+        document.getElementById('fill').style.width=p+'%';
+        msg('Uploading '+f.name+': '+p+'%');
+      }
+    };
+    xhr.onload=function(){next();};
+    xhr.send(fd);
+  }
+  next();
+}
+
+function msg(t){document.getElementById('msg').innerText=t;}
+loadFiles();
+</script>
+</body></html>

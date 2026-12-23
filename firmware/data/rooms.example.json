@@ -1,0 +1,35 @@
+{
+  "urlaubAktiv": false,
+  "hitzeschutzAktiv": false,
+  "hitzeSchwelle": 26,
+  "sonnenzeiten": {
+    "ost": [6, 11],
+    "suedost": [8, 13],
+    "sued": [11, 16],
+    "suedwest": [13, 18],
+    "west": [16, 21],
+    "nordwest": [18, 21],
+    "nord": [99, 99]
+  },
+  "rooms": [
+    {
+      "name": "Living room",
+      "icon": "ti-sofa",
+      "remoteID": "0xAABBCC",
+      "channel": 1,
+      "btnHoch": 1,
+      "btnRunter": 3,
+      "hasCode": true,
+      "lukeZeit": 13000,
+      "autoEnabled": false,
+      "hochHour": 9,
+      "hochMin": 0,
+      "runterHour": 22,
+      "runterMin": 0,
+      "runterModus": "runter",
+      "zufall": false,
+      "zufallMin": 15,
+      "richtung": "sued"
+    }
+  ]
+}

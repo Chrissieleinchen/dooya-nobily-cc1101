@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rolladen</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23888'><path d='M3 12L12 3l9 9v9H15v-5h-6v5H3z'/></svg>">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:sans-serif;background:#fff;color:#222;padding:14px;min-height:100vh}
+h1{font-size:.8rem;color:#bbb;margin-bottom:12px;text-align:center;letter-spacing:.08em;text-transform:uppercase}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.card{background:#f0f0f0;border:.5px solid #e8e8e8;border-radius:14px;padding:12px 10px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.card.nocode{opacity:.4;pointer-events:none}
+.icon{font-size:22px;color:#bbb;margin-top:2px}
+.name{font-size:13px;font-weight:500;color:#555;text-align:center}
+.btns{display:flex;flex-direction:column;gap:5px;width:100%}
+.btn{width:100%;padding:10px;border:none;border-radius:9px;cursor:pointer;font-size:13px;font-weight:500;color:#666;background:#e4e4e4;display:flex;align-items:center;justify-content:center}
+.btn:active{opacity:.6}
+.split{display:flex;gap:5px}
+.split .btn{flex:1;padding:10px 4px}
+.bottom{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:auto;padding-top:4px}
+.tog{position:relative;display:inline-block;width:30px;height:17px;cursor:pointer}
+.tog input{opacity:0;width:0;height:0;position:absolute}
+.ts{position:absolute;inset:0;background:#ccc;border-radius:17px;transition:background .2s}
+.ts:before{content:'';position:absolute;width:11px;height:11px;left:3px;top:3px;background:#fff;border-radius:50%;transition:transform .2s}
+.tog input:checked+.ts{background:#378ADD}
+.tog input:checked+.ts:before{transform:translateX(13px)}
+.autolabel{font-size:10px;color:#bbb}
+.gear{background:none;border:none;color:#ccc;cursor:pointer;font-size:15px;padding:2px;line-height:1;transition:color .15s}
+.gear:hover{color:#888}
+hr{border:.5px solid #eee;margin:12px 0}
+.footer{display:flex;justify-content:center;gap:20px;margin-top:4px}
+.footer a{color:#ccc;font-size:11px;text-decoration:none}
+.footer a:hover{color:#888}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:100;align-items:flex-end;justify-content:center}
+.overlay.show{display:flex}
+.modal{background:#f8f8f8;border-top:.5px solid #e0e0e0;border-radius:18px 18px 0 0;padding:20px 16px 28px;width:100%;max-width:420px;max-height:85vh;overflow-y:auto}
+.mhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.mhead span{font-size:14px;font-weight:500;color:#555}
+.mhead button{background:none;border:none;color:#bbb;cursor:pointer;font-size:20px;line-height:1}
+.mrow{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.mrow label{font-size:13px;color:#888}
+input[type=time],input[type=number]{background:#eee;color:#333;border:.5px solid #ddd;border-radius:8px;padding:7px 10px;font-size:13px}
+input[type=time]{width:105px}
+input[type=number]{width:80px}
+input[type=range]{width:100%;accent-color:#378ADD;margin:4px 0}
+select{background:#eee;color:#333;border:.5px solid #ddd;border-radius:8px;padding:7px 10px;font-size:13px}
+.zrow{margin-bottom:14px}
+.zlabs{display:flex;justify-content:space-between;margin-bottom:4px}
+.zlabs span{font-size:11px;color:#bbb}
+.zval{font-size:12px;color:#999;text-align:center;margin-top:2px}
+.save{width:100%;padding:12px;background:#378ADD;color:#fff;border:none;border-radius:10px;cursor:pointer;font-size:14px;font-weight:600;margin-top:6px}
+.urlaub-bar{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:10px}
+.urlaub-bar span{font-size:12px;color:#888}
+.card.urlaub-locked .bottom{opacity:.35;pointer-events:none}
+.wetter-bar{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+.wetter-temp{font-size:12px;color:#999}
+.wetter-temp b{color:#666}
+.wetter-schwelle{display:flex;align-items:center;gap:6px}
+.wetter-schwelle span{font-size:12px;color:#888}
+.wetter-schwelle input{width:55px}
+.hitze-badge{background:#fdf0e8;color:#d68a4c;font-size:10px;padding:3px 7px;border-radius:6px;display:inline-flex;align-items:center;gap:3px;margin-top:2px}
+.master-bar{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:16px}
+.master-bar span{font-size:11px;color:#bbb;margin-right:4px}
+.master-btn{padding:8px 16px;border:none;border-radius:9px;cursor:pointer;font-size:13px;font-weight:500;color:#666;background:#e4e4e4;display:inline-flex;align-items:center;gap:5px}
+.master-btn:active{opacity:.6}
+.log{margin-top:16px}
+.log h2{font-size:.75rem;color:#ccc;margin-bottom:8px;text-align:center;letter-spacing:.06em;text-transform:uppercase;font-weight:500}
+.logrow{display:flex;align-items:center;padding:7px 4px;border-bottom:.5px solid #f0f0f0;font-size:12px;gap:8px}
+.logrow:last-child{border-bottom:none}
+.logtime{color:#bbb;font-family:monospace;min-width:42px}
+.logroom{color:#666;min-width:70px}
+.logaction{color:#999;font-weight:500;flex:1;text-align:right}
+.logquelle{font-size:10px;padding:2px 7px;border-radius:6px;min-width:62px;text-align:center;background:#f0f0f0;color:#bbb}
+.logquelle.q-manuell{background:#e8f0fb;color:#3b7dd8}
+.logquelle.q-auto{background:#e8f6ec;color:#3a9d5d}
+.logquelle.q-hitze{background:#fdecea;color:#d9534f}
+.logempty{color:#ccc;font-size:12px;text-align:center;padding:10px 0}
+</style>
+</head><body>
+
+<h1>Rollladensteuerung</h1>
+<div class="urlaub-bar">
+  <span>&#x1F334; Urlaubsmodus</span>
+  <label class="tog"><input type="checkbox" id="turlaub" onchange="setUrlaub(this.checked)"><span class="ts"></span></label>
+</div>
+<div class="wetter-bar">
+  <span class="wetter-temp" id="wettertemp">--</span>
+  <div class="wetter-schwelle">
+    <span>&#x1F525; Hitzeschutz</span>
+    <label class="tog"><input type="checkbox" id="thitze" onchange="setHitzeschutz(this.checked)"><span class="ts"></span></label>
+    <span>ab</span>
+    <input type="number" id="tschwelle" step="0.5" value="25" onchange="setSchwelle(this.value)">
+    <span>°C</span>
+  </div>
+</div>
+<div class="master-bar">
+  <span>Alle:</span>
+  <button class="master-btn" onclick="alle('up')">&#x25B2; Hoch</button>
+  <button class="master-btn" onclick="alle('down')">&#x25BC; Runter</button>
+  <button class="master-btn" onclick="alle('luke')">&#x2630; Luke</button>
+</div>
+<div class="grid" id="grid"></div>
+<hr>
+<div class="footer">
+  <a href="#" onclick="reloadRooms();return false;">Neu laden</a>
+  <a href="/files">Dateien</a>
+  <a href="/ota">OTA Update</a>
+</div>
+
+<div class="log">
+  <h2>Verlauf</h2>
+  <div id="logbox"><div class="logempty">Lade...</div></div>
+</div>
+
+<div class="overlay" id="overlay">
+<div class="modal">
+  <div class="mhead">
+    <span id="mtitle">Automatik</span>
+    <button onclick="closeModal()"><i class="ti ti-x"></i></button>
+  </div>
+  <div class="mrow">
+    <label>Hochfahren um</label>
+    <input type="time" id="mhoch" value="09:00">
+  </div>
+  <div class="mrow">
+    <label>Abends um</label>
+    <input type="time" id="mrunter" value="22:00">
+  </div>
+  <div class="mrow">
+    <label>Abends Modus</label>
+    <select id="mmodus">
+      <option value="runter">Ganz runter</option>
+      <option value="luke">Auf Luke</option>
+    </select>
+  </div>
+  <div class="mrow">
+    <label>Lukenzeit (Sek.)</label>
+    <input type="number" id="mluke" min="1" max="60" value="8">
+  </div>
+  <div class="mrow">
+    <label>Zufallsversatz</label>
+    <label class="tog"><input type="checkbox" id="mzufall" onchange="toggleZufall()"><span class="ts"></span></label>
+  </div>
+  <div class="zrow" id="zrow" style="display:none">
+    <div class="zlabs"><span>0 min</span><span>60 min</span></div>
+    <input type="range" id="mzmin" min="0" max="60" step="5" value="15"
+      oninput="document.getElementById('zval').innerText='± '+this.value+' min'">
+    <div class="zval" id="zval">± 15 min</div>
+  </div>
+  <button class="save" onclick="saveModal()">Speichern</button>
+</div>
+</div>
+
+<script>
+var rooms=[], editIdx=-1, urlaubAktiv=false;
+
+function load(){
+  fetch('/state').then(r=>r.json()).then(d=>{
+    rooms=d.rooms;
+    urlaubAktiv=d.urlaubAktiv;
+    document.getElementById('turlaub').checked=urlaubAktiv;
+    document.getElementById('thitze').checked=d.hitzeschutzAktiv;
+    document.getElementById('tschwelle').value=d.hitzeSchwelle;
+    if(d.wetterOk){
+      document.getElementById('wettertemp').innerHTML=
+        '<b>'+d.aktuelleTemp.toFixed(1)+'°C</b> jetzt &middot; Tagesmax <b>'+d.tagesMaxTemp.toFixed(1)+'°C</b>';
+    } else {
+      document.getElementById('wettertemp').innerText='Wetter wird geladen...';
+    }
+    render();
+  });
+}
+
+function setSchwelle(v){
+  fetch('/sethitze?schwelle='+v);
+}
+
+function setHitzeschutz(v){
+  fetch('/sethitzeschutz?aktiv='+(v?1:0));
+}
+
+function reloadRooms(){
+  fetch('/reload').then(function(){load();});
+}
+
+function setUrlaub(v){
+  urlaubAktiv=v;
+  fetch('/seturlaub?aktiv='+(v?1:0));
+  render();
+}
+
+function lukeIcon(){
+  return '<svg width="14" height="11" viewBox="0 0 14 11" fill="currentColor">'
+    +'<rect x="0" y="0" width="14" height="2" rx="1"/>'
+    +'<rect x="0" y="4.5" width="14" height="2" rx="1"/>'
+    +'<rect x="0" y="9" width="14" height="2" rx="1"/>'
+    +'</svg>';
+}
+
+function render(){
+  var g=document.getElementById('grid');
+  g.innerHTML='';
+  rooms.forEach(function(r,i){
+    var c=document.createElement('div');
+    c.className='card'+(r.hasCode?'':' nocode')+(urlaubAktiv?' urlaub-locked':'');
+    c.innerHTML=
+      "<i class='ti "+r.icon+" icon'></i>"+
+      "<span class='name'>"+r.name+"</span>"+
+      (r.hitzeBlockiert?"<span class='hitze-badge'>&#x1F525; Hitzeschutz</span>":"")+
+      "<div class='btns'>"+
+        "<button class='btn' onclick='cmd("+i+",\"up\")'>&#x25B2;</button>"+
+        "<button class='btn' onclick='cmd("+i+",\"stop\")'>&#x25A0;</button>"+
+        "<div class='split'>"+
+          "<button class='btn' onclick='cmd("+i+",\"down\")'>&#x25BC;</button>"+
+          "<button class='btn' onclick='cmd("+i+",\"luke\")'>"+lukeIcon()+"</button>"+
+        "</div>"+
+      "</div>"+
+      "<div class='bottom'>"+
+        "<label class='tog'><input type='checkbox' "+(r.autoEnabled?"checked":"")+
+        " onchange='setAuto("+i+",this.checked)'><span class='ts'></span></label>"+
+        "<span class='autolabel'>Auto</span>"+
+        "<button class='gear' onclick='openModal("+i+")'><i class='ti ti-settings'></i></button>"+
+      "</div>";
+    g.appendChild(c);
+  });
+}
+
+function cmd(i,a){fetch('/cmd?room='+i+'&action='+a);}
+
+function alle(a){
+  // Luke ist jetzt nicht-blockierend, daher nur kurze Pause zwischen den Befehlen
+  var liste = [];
+  rooms.forEach(function(r,i){ if(r.hasCode) liste.push(i); });
+  var k = 0;
+  function next(){
+    if(k >= liste.length) return;
+    cmd(liste[k], a);
+    k++;
+    setTimeout(next, 700);
+  }
+  next();
+}
+
+function setAuto(i,v){
+  fetch('/setauto?room='+i+'&enabled='+(v?1:0));
+  rooms[i].autoEnabled=v;
+}
+
+function openModal(i){
+  editIdx=i; var r=rooms[i];
+  document.getElementById('mtitle').innerText=r.name+' \u2013 Automatik';
+  document.getElementById('mhoch').value=pad(r.hochHour)+':'+pad(r.hochMin);
+  document.getElementById('mrunter').value=pad(r.runterHour)+':'+pad(r.runterMin);
+  document.getElementById('mmodus').value=r.runterModus;
+  document.getElementById('mluke').value=Math.round(r.lukeZeit/1000);
+  document.getElementById('mzufall').checked=r.zufall;
+  document.getElementById('mzmin').value=r.zufallMin;
+  document.getElementById('zval').innerText='\u00b1 '+r.zufallMin+' min';
+  document.getElementById('zrow').style.display=r.zufall?'block':'none';
+  document.getElementById('overlay').classList.add('show');
+}
+
+function closeModal(){document.getElementById('overlay').classList.remove('show');}
+
+function toggleZufall(){
+  document.getElementById('zrow').style.display=
+    document.getElementById('mzufall').checked?'block':'none';
+}
+
+function saveModal(){
+  var h=document.getElementById('mhoch').value.split(':');
+  var r=document.getElementById('mrunter').value.split(':');
+  var luke=parseInt(document.getElementById('mluke').value)*1000;
+  var p='room='+editIdx+'&hh='+h[0]+'&hm='+h[1]+'&rh='+r[0]+'&rm='+r[1]+
+    '&modus='+document.getElementById('mmodus').value+
+    '&luke='+luke+
+    '&zufall='+(document.getElementById('mzufall').checked?1:0)+
+    '&zmin='+document.getElementById('mzmin').value;
+  fetch('/setschedule?'+p).then(function(){load();closeModal();});
+}
+
+function pad(n){return n<10?'0'+n:''+n;}
+
+function loadLog(){
+  fetch('/log').then(r=>r.json()).then(d=>{
+    var b=document.getElementById('logbox');
+    if(!d.log.length){b.innerHTML='<div class="logempty">Noch keine Einträge</div>';return;}
+    b.innerHTML='';
+    d.log.forEach(function(e){
+      var row=document.createElement('div');
+      row.className='logrow';
+      var q=e.quelle||'';
+      var qcls='';
+      if(q==='Manuell') qcls='q-manuell';
+      else if(q==='Automatik'||q==='Urlaub') qcls='q-auto';
+      else if(q==='Hitzeschutz') qcls='q-hitze';
+      row.innerHTML=
+        "<span class='logtime'>"+e.time+"</span>"+
+        "<span class='logquelle "+qcls+"'>"+q+"</span>"+
+        "<span class='logroom'>"+e.room+"</span>"+
+        "<span class='logaction'>"+e.action+"</span>";
+      b.appendChild(row);
+    });
+  });
+}
+
+load();
+loadLog();
+setInterval(loadLog, 15000);
+</script>
+</body></html>
