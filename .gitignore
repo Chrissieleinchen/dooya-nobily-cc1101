@@ -1,0 +1,8 @@
+# Arduino build artifacts
+build/
+*.bin
+*.elf
+*.hex
+
+# Your private shutter config (contains your remote IDs)
+firmware/data/rooms.json
